@@ -29,13 +29,9 @@
 #
 # [1] http://docs.vagrantup.com/v2/synced-folders/basic_usage.html
 ---
-
-- name: db
-  box: bento/almalinux-10
-  ip: 192.168.76.3
-  intnet: true
-
-- name: web
-  box: bento/almalinux-10
-  ip: 192.168.76.4
+# voor examen
+- name: dbx
+  box: hogenttin/almalinux-10
+  memory: 1536
+  ip: 192.168.76.33
   intnet: true
