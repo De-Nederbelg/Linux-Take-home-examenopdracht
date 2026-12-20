@@ -3,7 +3,7 @@
 # the script installs the Percona DB server 8.4, when not yet installed
 # see https://docs.percona.com/percona-server/8.4/
 #
-# Author: ...
+# Author: Matthew van Vught
 
 #------------------------------------------------------------------------------
 # Bash settings
@@ -11,6 +11,9 @@
 
 # Enable "Bash strict mode"
 # set -o ...
+set -o errexit   # abort on nonzero exitstatus
+set -o nounset   # abort on unbound variable
+set -o pipefail  # do not mask errors in piped commands
 
 #------------------------------------------------------------------------------
 # Variables
@@ -28,8 +31,47 @@ readonly db_name=examlist
 readonly db_table=examlist_tbl
 
 #------------------------------------------------------------------------------
+# Debug messages uitzetten of aanzetten----------------------------------------
+
+# Set to 'yes' if debug messages should be printed.
+readonly debug_output='yes'
+
+#------------------------------------------------------------------------------
 # Functions
 #------------------------------------------------------------------------------
+
+
+#------------------------------------------------------------------------------
+# Helper functions
+#------------------------------------------------------------------------------
+# Three levels of logging are provided: log (for messages you always want to
+# see), debug (for debug output that you only want to see if specified), and
+# error (obviously, for error messages).
+
+# Usage: log [ARG]...
+#
+# Prints all arguments on the standard error stream
+log() {
+  printf '\e[0;33m[LOG]  %s\e[0m\n' "${*}"
+}
+
+# Usage: debug [ARG]...
+#
+# Prints all arguments on the standard error stream
+debug() {
+  if [ "${debug_output}" = 'yes' ]; then
+    printf '\e[0;36m[DBG] %s\e[0m\n' "${*}"
+  fi
+}
+
+# Usage: error [ARG]...
+#
+# Prints all arguments on the standard error stream
+error() {
+  printf '\e[0;31m[ERR] %s\e[0m\n' "${*}" 1>&2
+}
+
+# -------------------------------------
 
 # Set the SQL root password – needed when using rpm package
 function set_db_root_password(){
@@ -78,8 +120,16 @@ _EOF_
 
 log "=== Installing DB server on ${HOSTNAME} ==="
 
-
+# TODO
 log "SElinux from Enforce to Permissive"
+
+if [ "$(getenforce)" != 'Enforcing' ]; then
+    # Enable SELinux now
+    setenforce 1
+
+    # Change the config file
+    sed -i 's/SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config
+fi
 
 log "Installing Percona server v8.4"
 
