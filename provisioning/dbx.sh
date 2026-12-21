@@ -85,7 +85,7 @@ function set_db_root_password(){
 _EOF_
 
   # Reload the mysql DB with the new password
-
+}
 # Initialise a new database;
 # add the first three users.
 function init_DB_db() {
@@ -123,15 +123,42 @@ log "=== Installing DB server on ${HOSTNAME} ==="
 # TODO
 log "SElinux from Enforce to Permissive"
 
-if [ "$(getenforce)" != 'Enforcing' ]; then
+#veiliger als = 'Enforcing' want Disabled is ook een status
+if [ "$(getenforce)" != 'Permissive' ]; then
     # Enable SELinux now
-    setenforce 1
 
-    # Change the config file
-    sed -i 's/SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config
+    # setenforce 0 of setenforce Permissive
+    setenforce Permissive
+
 fi
 
+    # Change the config file (niet in de if want if is alleen de actieve niet de permanente)
+    sed -i 's/SELINUX=.*/SELINUX=permissive/' /etc/selinux/config
+
+
+
+
+
 log "Installing Percona server v8.4"
+
+if ! rpm -q percona-server-server; then
+
+#Install the Percona repository package:
+
+  dnf -y install https://repo.percona.com/yum/percona-release-latest.noarch.rpm
+
+# Enable the Percona Server for MySQL repository:
+
+  percona-release enable-only ps-84-lts release
+
+#Install the server package:
+
+  dnf -y install percona-server-server
+
+else
+  log "Percona server was al installed"
+
+fi
 
 log "Set folder to ${db_dir}"
 # create the folder if it doesn't exist; change the owner
