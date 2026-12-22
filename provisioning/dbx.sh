@@ -160,21 +160,43 @@ else
 
 fi
 
+# voor duidelijkheid db_dir=/var/lib/percona
+
 log "Set folder to ${db_dir}"
+
 # create the folder if it doesn't exist; change the owner
-if ...
+if [ ! -d "${db_dir}" ]; then
+    log "${db_dir} bestaat nog niet | wordt aangemaakt"
+
+    #make directory /var/lib/percona -p maakt ook folders erboven
+    mkdir --parents "${db_dir}"
+fi
+
+
+# voorbeeld voor -v changed ownership of '/var/lib/percona' from root to mysql
+chown -v mysql "${db_dir}"
+
+
 # update the DB server config
-sed ... /etc/my.cnf
+# 29:datadir=/var/lib/mysql naar 29:datadir=/var/lib/percona veranderen ^ voor alleen als het zo begint
+sed -i "s|^datadir=.*|datadir=${db_dir}|" /etc/my.cnf
+
+
 
 log "Server to intnet IP-address"
 # Make this command idempotent as well!
 # What if the keyword might already be in the file, or not?
 # Hint: check if the keyword bind-address already is present in my.cnf
 # If not, add it first without a value
-if ... /etc/my.cnf ; then
-...
+if ! grep -n 'bind-address' /etc/my.cnf ; then
+    log "bind-address bestaat nog niet | wordt aangemaakt"
+
 fi
-sed ... /etc/my.cnf
+
+# sed ... /etc/my.cnf
+sed -i "s|^bind-address=.*|bind-address=${db_ip}|" /etc/my.cnf
+
+
 
 log "Enable / restart service"
 
