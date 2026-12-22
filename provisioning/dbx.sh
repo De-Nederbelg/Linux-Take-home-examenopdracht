@@ -188,9 +188,9 @@ log "Server to intnet IP-address"
 # What if the keyword might already be in the file, or not?
 # Hint: check if the keyword bind-address already is present in my.cnf
 # If not, add it first without a value
-if ! grep -n 'bind-address' /etc/my.cnf ; then
+if ! grep -n '^bind-address=' /etc/my.cnf ; then
     log "bind-address bestaat nog niet | wordt aangemaakt"
-
+    echo 'bind-address=' >> /etc/my.cnf
 fi
 
 # sed ... /etc/my.cnf
