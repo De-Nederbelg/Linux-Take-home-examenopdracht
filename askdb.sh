@@ -6,7 +6,7 @@
 #
 # Author: Matthew van Vught
 
-#dit is een test
+#Goed getest
 
 # Stop het script bij een onbestaande variabele
 
