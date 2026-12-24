@@ -6,6 +6,8 @@
 #
 # Author: Matthew van Vught
 
+#dit is een test
+
 # Stop het script bij een onbestaande variabele
 
 
