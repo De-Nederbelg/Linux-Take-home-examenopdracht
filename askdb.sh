@@ -3,6 +3,7 @@
 # Nice DB: the script offers options to populate and ask questions to a table 
 # on the installed DB server/daemon.
 #
+#
 # Author: Matthew van Vught
 
 # Stop het script bij een onbestaande variabele
