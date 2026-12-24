@@ -76,7 +76,11 @@ error() {
 # Set the SQL root password – needed when using rpm package
 function set_db_root_password(){
   # Reload the mysql DB without grant tables, containing the password
+ systemctl stop mysql
+ systemctl set-environment MYSQLD_OPTS="--skip-grant-tables"
+ systemctl start mysql
 
+log "deel 1 set_db_root_password bereikt"
 
   # Already set for you, this is not an exam on SQL:
   mysql --user=root <<_EOF_
@@ -84,14 +88,28 @@ function set_db_root_password(){
     ALTER USER 'root'@'localhost' IDENTIFIED BY '${db_root_password}';
 _EOF_
 
+log "deel 2 set_db_root_password bereikt"
+
   # Reload the mysql DB with the new password
+  systemctl stop mysql
+  systemctl unset-environment MYSQLD_OPTS 
+  systemctl start mysql
+
+
+  # mysql -u root -p"${db_root_password}" (percona handleiding is voor handmatig)
+  #als het inloggen mislukt, stopt het script verder geen impact
+  mysql -u root -p"${db_root_password}" -e 'QUIT'
+
+  log "deel 3 set_db_root_password bereikt"
 }
+
 # Initialise a new database;
 # add the first three users.
 function init_DB_db() {
   local subnet
   # We presume a /24 subnet. Select the first 3 octets from the server IP-address
-  subnet=$( .... )
+  subnet=$(echo "${db_ip}"| cut -d "." -f 1-3)
+  log "${subnet}"
   mysql --user=root --password="${db_root_password}" << _EOF_
   #2> /dev/null << _EOF_
     CREATE DATABASE IF NOT EXISTS ${db_name};
@@ -123,8 +141,9 @@ log "=== Installing DB server on ${HOSTNAME} ==="
 # TODO
 log "SElinux from Enforce to Permissive"
 
-#veiliger als = 'Enforcing' want Disabled is ook een status
-if [ "$(getenforce)" != 'Permissive' ]; then
+#veiliger als = 'Enforcing' want Disabled is ook een status en dan kan je dit niet van setenforce doen.
+#if [ "$(getenforce)" != 'Permissive' ]; then
+if [ "$(getenforce)" = 'Enforcing' ]; then
     # Enable SELinux now
 
     # setenforce 0 of setenforce Permissive
@@ -133,8 +152,9 @@ if [ "$(getenforce)" != 'Permissive' ]; then
 fi
 
     # Change the config file (niet in de if want if is alleen de actieve niet de permanente)
-    sed -i 's/SELINUX=.*/SELINUX=permissive/' /etc/selinux/config
-
+    #sed -i 's/SELINUX=.*/SELINUX=permissive/' /etc/selinux/config
+    #zodat de lijn moet beginnen met SELINUX
+    sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config
 
 
 
@@ -159,6 +179,14 @@ else
   log "Percona server was al installed"
 
 fi
+
+#------------------------------------------------------------------------------
+# variabelen reminder:
+# db_dir=/var/lib/percona
+# db_ip=192.168.76.33
+# db_root_password='D3@dW31ghtL0st!'
+#------------------------------------------------------------------------------
+
 
 # voor duidelijkheid db_dir=/var/lib/percona
 
@@ -197,15 +225,34 @@ fi
 sed -i "s|^bind-address=.*|bind-address=${db_ip}|" /etc/my.cnf
 
 
-
+# de server wordt én enabled, én gestart met het nieuwe configbestand
 log "Enable / restart service"
+
+#automatisch opstarten bij boot en nu meteen opstarten
+# optie was apart systemctl start
+#systemctl enable --now mysqld
+
+# beide apart want anders herstart hij een al actieve service niet
+systemctl enable mysqld
+systemctl restart mysqld
+
 
 log "Allow mysql through firewall"
 
+#poort van sql toegankelijk maken via tcp, moet permanent dus niet alleen huidige sessie
+firewall-cmd --add-port=3306/tcp --permanent
+#reload firewallinstellingen
+firewall-cmd --reload
+
+
 log "DB root password already set? If not, updating."
-mysql --user=root --password=${db_root_password} -e 'QUIT' 
+if ! mysql --user=root --password=${db_root_password} -e 'QUIT' ;then
+
 # can you use this mysql command to verify whether the password already has been set, or not?
-#set_db_root_password
+log "Wachtwoord was nog niet ingesteld"
+set_db_root_password
+
+fi
 
 log "Initiate the database with 3 users."
 init_DB_db
