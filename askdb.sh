@@ -6,10 +6,7 @@
 #
 # Author: Matthew van Vught
 
-#Goed getest
-
 # Stop het script bij een onbestaande variabele
-
 
 ### Algemene variabelen worden eerst gedefinieerd
 readonly db_IP=
