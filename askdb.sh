@@ -5,6 +5,7 @@
 #
 #
 # Author: Matthew van Vught
+# versie met connectie linux
 
 # Stop het script bij een onbestaande variabele
 
