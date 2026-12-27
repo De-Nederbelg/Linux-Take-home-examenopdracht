@@ -10,12 +10,12 @@
 # Stop het script bij een onbestaande variabele
 
 ### Algemene variabelen worden eerst gedefinieerd
-readonly db_IP=
+readonly db_ip=192.168.76.33
 # Database root password
-readonly db_root_password='...'
+readonly db_root_password='D3@dW31ghtL0st!'
 # Database normal user & pass
 readonly db_user=exam_user
-readonly db_password='...'
+readonly db_password='R3@dD@t@b@s3'
 # Database and table name
 readonly db_name=examlist
 readonly db_table=examlist_tbl
@@ -123,8 +123,8 @@ function ... {
 check_package ... 
 
 # Ga na of er argumenten zijn of niet; zoniet onderbreek je het script.
-if 
-
+if [ ${#} -eq 0 ]; then
+  echo "Script wordt gestopt - er wordt minstens één parameter verwacht."
   exit 1
 fi
 
