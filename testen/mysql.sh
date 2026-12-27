@@ -23,6 +23,8 @@ readonly db_table=examlist_tbl
 # Hint: cowsay
 function fancy_lookup {
   local Name="${1}"
+  local resultaat
+  local VANDAAG
 
   # De SQL string levert je wat je zoekt, maar gebruik het resultaat om je functie uit te werken.
   #-N voor geen kolomnaam en -s voor silent/geen kolommen
@@ -33,6 +35,8 @@ function fancy_lookup {
 
 VANDAAG=$(date +%Y-%m-%d)
 
+# -n voor controleren niet lege string
+# -z is omgekeerde dus wel leeg als leeg runt hij eerste if
 if [[ -n "${resultaat}" ]]; then
 # -e voor herkennen backslach
 echo -e "\nVandaag is het ${VANDAAG}."

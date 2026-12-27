@@ -67,10 +67,29 @@ function add_sql_entry {
 # Hint: cowsay
 function fancy_lookup {
   local Name="${1}"
+  local resultaat
+  local VANDAAG
 
   # De SQL string levert je wat je zoekt, maar gebruik het resultaat om je functie uit te werken.
-  mysql --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}" \
-    --execute="SELECT name FROM ${db_table} WHERE name LIKE '${Name}';" 
+  #-N voor geen kolomnaam en -s voor silent/geen kolommen
+  resultaat=$(mysql -Ns --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}" \
+    --execute="SELECT name FROM ${db_table} WHERE name LIKE '${Name}';")
+
+#----------------------------------------------
+
+VANDAAG=$(date +%Y-%m-%d)
+
+# -n voor controleren niet lege string
+# -z is omgekeerde dus wel leeg als leeg runt hij eerste if
+if [[ -n "${resultaat}" ]]; then
+# -e voor herkennen backslach
+echo -e "\nVandaag is het ${VANDAAG}."
+cowsay -f hellokitty "${resultaat}"
+
+else
+cowsay -f vader "Not Found"
+
+fi
 }
 
 # De short lookup geeft enkel de naam weer in 'digital figlet' letters.
