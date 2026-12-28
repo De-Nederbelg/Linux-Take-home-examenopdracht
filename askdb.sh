@@ -8,6 +8,7 @@
 # versie met connectie linux
 
 # Stop het script bij een onbestaande variabele
+set -o nounset
 
 ### Algemene variabelen worden eerst gedefinieerd
 readonly db_ip=192.168.76.33
@@ -53,10 +54,17 @@ check_package() {
 # De naam wordt steeds omgezet in lower-case, en dan 'capitalized', gezien het een voornaam is.
 function add_sql_entry {
 
-  mysql --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}"\
-    --execute="INSERT INTO ${db_table} (name) VALUES ('...');"
+  local Name="${1}"
+  #alles kleine letters
+  Name="${Name,,}"
+  # eerste letter hoofdletter
+  Name="${Name^}"
 
-  echo "Added ..."
+
+  mysql --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}"\
+     --execute="INSERT INTO ${db_table} (name) VALUES ('${Name^}');"
+
+  echo "Added ${Name}"
 }
 
 # Zoek een naam in de DB table - geef enkel het resultaat weer.
