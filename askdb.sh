@@ -97,9 +97,20 @@ fi
 # Hint: man figlet
 function short_lookup {
   local Name="${1}"
+  local resultaat
 
-  mysql --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}" \
-    --execute="SELECT name FROM ${db_table} WHERE name LIKE '${Name}';" 
+  resultaat=$(mysql -Ns --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}" \
+    --execute="SELECT name FROM ${db_table} WHERE name LIKE '${Name}';")
+
+
+    # -n voor controleren niet lege string
+    # -z is omgekeerde dus wel leeg als leeg runt hij eerste if
+    if [[ -n "${resultaat}" ]]; then
+    figlet -f digital "${resultaat}"
+
+
+    fi
+
 }
 
 # Gebruik de bovengaande functie om N aantal records toe te voegen aan het 
