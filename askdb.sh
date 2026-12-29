@@ -21,6 +21,7 @@ readonly db_password='R3@dD@t@b@s3'
 readonly db_name=examlist
 readonly db_table=examlist_tbl
 ### Input file
+### relatief pad naar voornamen.list in dezelfde map als askdb
 namesfile=voornamen.list
 
 #------------------------------------------------------------------------------
@@ -121,7 +122,7 @@ function short_lookup {
 
 }
 
-# Gebruik de bovengaande functie om N aantal records toe te voegen aan het 
+# Gebruik de bovengaande functie om N aantal records toe te voegen aan het
 # opgegeven domain. De lijst met namen is opnieuw een globale variabele.
 # Bemerk: werken met een tempfile is slechts één mogelijkheid.
 # Een oplossing met een array van namen is een andere.
@@ -130,15 +131,38 @@ function generate_entries {
   local tempfile
   tempfile=$(mktemp)
 
-  ... maak een subset in een tijdelijk bestand  > "${tempfile}"
+  # -f in een if kijkt of een pad bestaat en een bestand is.
+  if [ ! -f "${namesfile}" ]; then
+
+    echo "Het bestand bestaat nog niet en wordt gedownload!"
+    # download de lijst voornamen.list met alle voornamen
+    wget http://157.193.215.171/voornamen.list
+
+  fi
+
+
+
+  #... maak een subset in een tijdelijk bestand  > "${tempfile}"
+  #...
+  # tests:
+  # shuffelt de lijst en pakt de eerste 5
+  # shuf voornamen.list | head -5
+
+  # shuffelt de lijst en pakt er maar -n aantal en dit wordt in tempfile gezet
+  shuf -n "${Number}" "${namesfile}" > "${tempfile}"
+
 
   local Name=""
+  # Itereren over lijnen in een bestand
+  # -r voor raw imput zodat hij backslash \ niet leest als exit
   while read -r Name ; do
 
-	...
+	add_sql_entry "${Name}"
+  #echo "persoon ${Name} is toegevoegd"
 
   done < "${tempfile}"
-  
+
+  #remove tempfile
   rm "${tempfile}"
 
 }
@@ -146,9 +170,45 @@ function generate_entries {
 # Deze functie neemt als input een (hoofd)letter;
 # de namenlijst is opnieuw een globale variabele.
 # Alle namen beginnend met de letter worden (short) opgezocht
-function ... {
+function range_search {
 
-  ... Hergebruik wat je schreef voor de functie "generate_entries"
+  local Hoofdletter="${1}"
+  local tempfile
+  tempfile=$(mktemp)
+
+  # -f in een if kijkt of een pad bestaat en een bestand is.
+  if [ ! -f "${namesfile}" ]; then
+
+    echo "Het bestand bestaat nog niet en wordt gedownload!"
+    # download de lijst voornamen.list met alle voornamen
+    wget http://157.193.215.171/voornamen.list
+
+  fi
+
+
+
+  #... maak een subset in een tijdelijk bestand  > "${tempfile}"
+
+  # shuffelt de lijst en pakt er maar -n aantal en dit wordt in tempfile gezet
+  # grep "^${Hoofdletter^}" "${namesfile}"| shuf > "${tempfile}"
+
+  # hierboven als niet op alphabetische volgorde, -i niet hoofdlettergevoelig,
+  grep -i "^${Hoofdletter}" "${namesfile}"| sort > "${tempfile}"
+
+
+  #local variable aanmaken voor de while iteratie
+  local Name=""
+  # Itereren over lijnen in een bestand
+  # -r voor raw imput zodat hij backslash \ niet leest als exit
+  while read -r Name ; do
+
+  echo "Looking up ${Name}"
+	short_lookup "${Name}"
+
+  done < "${tempfile}"
+
+  #remove tempfile
+  rm "${tempfile}"
 
 }
 

@@ -29,11 +29,11 @@ function add_sql_entry {
   Name="${Name^}"
 
 
-  #mysql --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}"\
-   #  --execute="INSERT INTO ${db_table} (name) VALUES ('${Name^}');"
+  mysql --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}"\
+     --execute="INSERT INTO ${db_table} (name) VALUES ('${Name^}');"
 
   echo "Added ${Name}"
 }
 
-add_sql_entry "jhahah SRFDEss  zss"
+add_sql_entry "Gilian"
 
