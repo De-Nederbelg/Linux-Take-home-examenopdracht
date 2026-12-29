@@ -17,8 +17,6 @@ readonly db_table=examlist_tbl
 #
 
 
-
-
 # De short lookup geeft enkel de naam weer in 'digital figlet' letters.
 # Je hoeft niet na te gaan of een naam voorkomt of niet.
 # Hint: man figlet

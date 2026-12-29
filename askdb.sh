@@ -13,7 +13,7 @@ set -o nounset
 ### Algemene variabelen worden eerst gedefinieerd
 readonly db_ip=192.168.76.33
 # Database root password
-readonly db_root_password='D3@dW31ghtL0st!'
+#readonly db_root_password='D3@dW31ghtL0st!'
 # Database normal user & pass
 readonly db_user=exam_user
 readonly db_password='R3@dD@t@b@s3'
@@ -218,7 +218,8 @@ function range_search {
 #------------------------------------------------------------------------------
 
 # Installeer de packages die nodig zijn voor dit script.
-check_package ... 
+check_package figlet
+check_package cowsay
 
 # Ga na of er argumenten zijn of niet; zoniet onderbreek je het script.
 if [ ${#} -eq 0 ]; then
@@ -229,11 +230,20 @@ fi
 # Controleer met een 'case'-instructie of de positionele parameters
 # overeenkomen met een van de opties die het script begrijpt.
 case "${1}" in
- -a)
- 
+ -a| --add)
+  add_sql_entry "${2}"
   ;;
-  )
- 
+  -s | --short)
+  short_lookup "${2}"
+  ;;
+  -g | --gen)
+  generate_entries "${2}"
+  ;;
+  -r | --range)
+  range_search "${2}"
+  ;;
+  *)
+  fancy_lookup "${1}"
   ;;
 esac
 
