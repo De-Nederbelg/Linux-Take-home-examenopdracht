@@ -61,8 +61,13 @@ function add_sql_entry {
   # eerste letter hoofdletter
   Name="${Name^}"
 
+#versie die alleen werkt in debian en niet alma (optie vervang --skip-ssl door --loose-skip-ssl gekozen voor if else)
 
-  mysql --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}"\
+#mysql --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}"\
+#     --execute="INSERT INTO ${db_table} (name) VALUES ('${Name^}');"
+
+
+  mysql "${ssl_option}" --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}"\
      --execute="INSERT INTO ${db_table} (name) VALUES ('${Name^}');"
 
   echo "Added ${Name}"
@@ -81,7 +86,9 @@ function fancy_lookup {
 
   # De SQL string levert je wat je zoekt, maar gebruik het resultaat om je functie uit te werken.
   #-N voor geen kolomnaam en -s voor silent/geen kolommen
-  resultaat=$(mysql -Ns --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}" \
+
+# --skip-ssl vervangen door variabele want niet ondersteund door percona
+  resultaat=$(mysql -Ns "${ssl_option}" --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}" \
     --execute="SELECT name FROM ${db_table} WHERE name LIKE '${Name}';")
 
 #----------------------------------------------
@@ -108,7 +115,9 @@ function short_lookup {
   local Name="${1}"
   local resultaat
 
-  resultaat=$(mysql -Ns --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}" \
+  # --skip-ssl vervangen door variabele (ssl_option) want niet ondersteund door percona dus if else nodig
+
+  resultaat=$(mysql -Ns "${ssl_option}" --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}" \
     --execute="SELECT name FROM ${db_table} WHERE name LIKE '${Name}';")
 
 
@@ -218,6 +227,13 @@ function range_search {
 #------------------------------------------------------------------------------
 
 # Installeer de packages die nodig zijn voor dit script.
+# epel-release is nodig voor figlet en cowsay te kunnen installeren op Almalinux
+# epel-release is enkel nodig op Alma en niet compatibel met debian
+#checkt of dnf op het systeem staat (alleen alma heeft dnf) als exitstatus 0 is zoals op alma dan wordt epel geinstalleerd
+if which dnf &> /dev/null; then
+  check_package epel-release
+fi
+
 check_package figlet
 check_package cowsay
 
@@ -226,6 +242,21 @@ if [ ${#} -eq 0 ]; then
   echo "Script wordt gestopt - er wordt minstens één parameter verwacht."
   exit 1
 fi
+
+
+
+# MariaDB en Percona zijn niet exact hetzelfde percona ondersteund --skip-ssl niet
+if mysql --version | grep -qi "MariaDB"; then
+  ssl_option="--skip-ssl"
+else
+  ssl_option="--ssl-mode=DISABLED"
+fi
+
+# Andere optie werkt op beide VM's maar geeft een waarschuwing op Alma kan rechtsteeks hoeft niet als variabele dan
+# loose voor onbekende optie negeren
+# ssl_option="--loose-skip-ssl"
+
+# main verloop opties:
 
 # Controleer met een 'case'-instructie of de positionele parameters
 # overeenkomen met een van de opties die het script begrijpt.
