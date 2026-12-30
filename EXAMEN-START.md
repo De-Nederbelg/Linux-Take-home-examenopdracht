@@ -4,7 +4,7 @@
 
 - Debian 13 GUI-VM, Kate, terminal, `man`, ShellCheck, SSH/SCP en de lokale cursus-PDF's en labo's klaarzetten.
 - Beide werkende take-home scripts lokaal bewaren. Controleer of het Windows-project (Vagrant) en de Debian-repository dezelfde versie bevatten. Verlaat je niet op een online GitHub-repository tijdens het examen.
-- Vagrant-box uit de actuele opgave lokaal klaar hebben. De take-home opgave vermeldt `bento/almalinux-10`; controleer `vagrant-hosts.yml` in beide projectkopieën.
+- Vagrant-box lokaal klaar hebben. Ik gebruik `bento/almalinux-10`, zoals in de take-home opgave. `hogenttin/almalinux-10` blijft beschikbaar als workaround van de lector via Orion. Controleer dat beide projectkopieën dezelfde box gebruiken.
 - Test de gedeelde map `LinuxToHost` en bewaar een back-up van de werkende versie. Neem eventueel een snapshot vóór het examen.
 - Controleer vóór het schriftelijk examen de aanmelding op Ans en zet Debian GUI full-screen (`Host+F` in VirtualBox). Sluit communicatie-applicaties en AI-tools af. Gebruik lokale, toegelaten bronnen.
 
@@ -142,7 +142,53 @@ Controleer de database opnieuw vanuit Debian. Als de CR over opstarten of netwer
 | Wijziging die een VM-herstart vereist | `vagrant reload dbx` of `vagrant reload dbx --provision` indien nodig |
 | Expliciete clean-installtest of nieuwe box | Pas dan `vagrant destroy -f dbx`, daarna `vagrant up dbx` |
 
-Een destroy verwijdert de VM met database, lokaal geïnstalleerde packages, gekopieerde bestanden in de VM en daar ingestelde SSH-sleutels. De bestanden in de gedeelde **hostmap** blijven behouden. Een nieuwe installatie kost tijd en kan downloads nodig hebben. Maak daarom niet na iedere CR een nieuwe VM aan. Gebruik een clean-installtest alleen als de CR dat vereist of als je bewust de installatie vanaf nul wil controleren, met voldoende tijd en de juiste box klaar.
+Een destroy verwijdert de VM met database, lokaal geïnstalleerde packages, gekopieerde bestanden in de VM en daar ingestelde SSH-sleutels. De bestanden in de gedeelde **hostmap** blijven behouden. Een nieuwe installatie kost tijd en kan downloads nodig hebben. Test vóór het examen bewust minstens één keer vanaf nul (`vagrant destroy -f dbx`, daarna `vagrant up dbx`) en test daarna ook herhaalde provisioning. Tijdens de CR’s: provision tussendoor; doe een clean-installtest wanneer de CR dit vereist of wanneer je de installatie vanaf nul wilt verifiëren en er voldoende tijd is.
+
+### SSH/SCP na destroy en up
+
+PowerShell, vanuit het Vagrant-project (alleen als een clean-installtest nodig is):
+
+```powershell
+vagrant destroy -f dbx
+vagrant up dbx
+```
+
+Debian, vanuit de projectmap:
+
+```bash
+cd ~/Linux-Take-home-examenopdracht
+scp askdb.sh vagrant@192.168.76.33:~/
+```
+
+Bij `REMOTE HOST IDENTIFICATION HAS CHANGED`: de nieuwe VM heeft een nieuwe hostsleutel, maar hetzelfde IP-adres. Controleer de fingerprint via PowerShell:
+
+```powershell
+vagrant ssh dbx
+```
+
+Op AlmaLinux:
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+exit
+```
+
+Komt de fingerprint overeen met de SSH-waarschuwing? Verwijder dan de oude registratie op Debian en probeer opnieuw:
+
+```bash
+ssh-keygen -R 192.168.76.33
+scp askdb.sh vagrant@192.168.76.33:~/
+ssh vagrant@192.168.76.33
+```
+
+Bevestig de gecontroleerde nieuwe sleutel met `yes`. Test op AlmaLinux:
+
+```bash
+bash askdb.sh bert
+bash askdb.sh -s martijn
+```
+
+`~/.ssh/known_hosts` bewaart de gekende serversleutels; je hoeft zelf geen nieuwe sleutel te genereren. Zie compacte slides, p. 64–65 (SSH key checking).
 
 ### Troubleshooting als SQL onbereikbaar is
 
