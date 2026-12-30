@@ -44,11 +44,12 @@ echo -e "\nVandaag is het ${VANDAAG}."
 cowsay -f hellokitty "${resultaat}"
 
 else
+#extra witruimte is duidelijker
+echo
 cowsay -f vader "Not Found"
 
 fi
 }
-
 
 fancy_lookup Bert
 fancy_lookup Hans
