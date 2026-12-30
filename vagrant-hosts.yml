@@ -31,7 +31,7 @@
 ---
 # voor examen
 - name: dbx
-  box: hogenttin/almalinux-10
+  box: bento/almalinux-10
   memory: 1536
   ip: 192.168.76.33
   intnet: true
