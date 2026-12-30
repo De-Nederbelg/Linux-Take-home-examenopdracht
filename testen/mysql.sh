@@ -28,6 +28,7 @@ function fancy_lookup {
 
   # De SQL string levert je wat je zoekt, maar gebruik het resultaat om je functie uit te werken.
   #-N voor geen kolomnaam en -s voor silent/geen kolommen
+  # --skip-ssl vervangen door "${ssl_option}" voor beide VMs
   resultaat=$(mysql -Ns --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}" \
     --execute="SELECT name FROM ${db_table} WHERE name LIKE '${Name}';")
 

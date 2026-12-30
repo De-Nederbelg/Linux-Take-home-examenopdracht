@@ -24,6 +24,7 @@ function short_lookup {
   local Name="${1}"
   local resultaat
 
+  # --skip-ssl vervangen door "${ssl_option}" voor beide VMs
   resultaat=$(mysql -Ns --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}" \
     --execute="SELECT name FROM ${db_table} WHERE name LIKE '${Name}';")
 

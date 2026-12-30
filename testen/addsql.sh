@@ -29,6 +29,7 @@ function add_sql_entry {
   Name="${Name^}"
 
 
+  # --skip-ssl vervangen door "${ssl_option}" voor beide VMs
   mysql --skip-ssl --host="${db_ip}" --user="${db_user}" --password="${db_password}" "${db_name}"\
      --execute="INSERT INTO ${db_table} (name) VALUES ('${Name^}');"
 
